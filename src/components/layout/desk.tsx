@@ -3,7 +3,8 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Activity, Boxes, Egg, LayoutDashboard, Layers, TriangleAlert, UserRound, Mail, Settings, Map, Menu } from "lucide-react";
 import { currentUser, demoMessages, flocks } from "@/lib/mock-data";
-import { FarmBoard } from "./farm-board";
+import { FarmBoard, barns } from "./farm-board";
+import { LotDossier } from "./lot-dossier";
 
 const links = [
   { id: "bureau", title: "Vue d’ensemble", icon: LayoutDashboard },
@@ -35,10 +36,13 @@ export function Desk({ views }: { views: Record<Exclude<typeof links[number]["id
   const active = destinations.find(link => link.id === view)!;
   const [still, setStill] = useState(false);
   const [open,setOpen]=useState(false);
+  const [dossierOpen,setDossierOpen]=useState(false);
+  const [dossierLot,setDossierLot]=useState(flocks[0]);
+  const returnTarget=useRef<HTMLButtonElement|null>(null);
   const hoverMenu=useRef(false);
   const menuButton=useRef<HTMLButtonElement>(null);
   const [lastView,rememberView]=useState(view);
-  if(lastView!==view){rememberView(view);setOpen(false)}
+  if(lastView!==view){rememberView(view);setOpen(false);setDossierOpen(false)}
   const focus=view==="organisation";
   const [lotId,selectLot]=useState(flocks[0].id);
   const [thread,selectThread]=useState<number|null>(null);
@@ -48,13 +52,14 @@ export function Desk({ views }: { views: Record<Exclude<typeof links[number]["id
   const selected = personal.findIndex(link => link.id === view);
   const content = {
     ...views,
-    organisation:<FarmBoard lot={flocks.find(f=>f.id===lotId)!} select={selectLot} still={still}/>,
+    organisation:<FarmBoard lot={flocks.find(f=>f.id===lotId)!} select={selectLot} still={still}
+      onDossier={(row,trigger)=>{returnTarget.current=trigger;setDossierLot(row);setOpen(false);setDossierOpen(true)}}/>,
     profil: <section className="panel"><small className="eyebrow">Profil de démonstration</small><h2>{currentUser.name}</h2><p>{currentUser.role}</p><div className="personal-row"><strong>Responsabilités</strong><span>Suivi de ponte, alimentation et collecte</span></div><h3>Lots suivis sur le plan</h3><div className="profile-lots">{flocks.map(f=><a key={f.id} href="#vue-organisation" onClick={()=>selectLot(f.id)}>{f.name} · {f.layRate} % de ponte</a>)}</div></section>,
     messages: <section className="panel"><small className="eyebrow">Équipe de l’exploitation</small><h2>Boîte de réception</h2><div className="thread-list">{demoMessages.map((m,i)=><button key={m.subject} aria-pressed={thread===i} onClick={()=>{selectThread(i);markRead(ids=>ids.includes(i)?ids:[...ids,i])}}><strong>{m.sender}</strong> · {read.includes(i)?"Lu":"Non lu"}<br/>{m.subject}</button>)}</div>
       {thread===null?<p>Sélectionnez une conversation.</p>:<article className="items" key={thread}><h3>{demoMessages[thread].subject}</h3><p className="thread-preview">{demoMessages[thread].body}</p>{replies[thread]?.map((text,i)=><p key={i} className="personal-row"><strong>Vous</strong>{text}</p>)}<form className="thread-form" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const text=String(new FormData(form).get("reply")).trim();if(text){setReplies(old=>({...old,[thread]:[...(old[thread]??[]),text]}));form.reset()}}}><label htmlFor="reply">Réponse de démonstration</label><textarea id="reply" name="reply" required/><button>Répondre localement</button></form></article>}</section>,
     reglages: <section className="panel"><small className="eyebrow">Préférences du bureau</small><h2>Affichage</h2><label className="motion-option"><input type="checkbox" checked={still} onChange={e => setStill(e.target.checked)}/> Désactiver les animations du bureau</label><p className="stamp">Pour cette session. La préférence de mouvement réduit du système reste prioritaire.</p></section>,
   };
-  return <div className={`desk${focus?" plan-desktop":""}`} data-still={still} onKeyDown={e=>{if(focus&&open&&e.key==="Escape")hideMenu()}}>
+  return <><div className={`desk${focus?" plan-desktop":""}`} inert={focus&&dossierOpen} data-away={focus&&dossierOpen} data-still={still} onKeyDown={e=>{if(focus&&open&&e.key==="Escape")hideMenu()}}>
     <header className="mast">
       <a href="#vue-bureau" className="wordmark" aria-label={focus?"Retour au bureau":undefined}><span>{focus?"←":<Egg size={23}/>}</span>{focus?"Plan de l’exploitation":"DjanguiCore"}</a>
       {focus&&<button ref={menuButton} className="menu-handle" aria-controls="desk-menus" aria-expanded={open} onClick={()=>{hoverMenu.current=false;setOpen(!open)}}><Menu size={16}/>{open?"Masquer":"Menus"}</button>}
@@ -80,5 +85,6 @@ export function Desk({ views }: { views: Record<Exclude<typeof links[number]["id
         <div key={view} className={`stage stage-${view}`}>{content[view]}</div>
       </main>
     </div>
-  </div>;
+  </div>{focus&&<LotDossier lot={dossierLot} barn={barns.find(b=>b.zones.includes(dossierLot.id))!.name} open={dossierOpen} still={still}
+    onBack={()=>{setDossierOpen(false);requestAnimationFrame(()=>returnTarget.current?.focus({preventScroll:true}))}}/>}</>;
 }

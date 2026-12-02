@@ -96,10 +96,11 @@
 .pens .plan-tip{bottom:calc(100% + 5px);padding:4px 8px;background:#303439;border-radius:6px}
 .lot-preview{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:transparent;overflow:hidden}
 .lot-preview::backdrop{background:transparent}
-.lot-preview::before{content:"";position:absolute;inset:0;pointer-events:none;background:rgb(28 39 52 / 34%);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+.lot-preview::before{content:"";position:absolute;inset:0;pointer-events:none;background:#25344932;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--lot-left) var(--lot-top),var(--lot-right) var(--lot-top),var(--lot-right) var(--lot-bottom),var(--lot-left) var(--lot-bottom),var(--lot-left) var(--lot-top),0 0)}
-.preview-surface{position:absolute;width:min(270px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;padding:7px;border:1px solid #fff9;border-radius:13px;color:#31373c;background:radial-gradient(#51535a0b .6px,transparent .9px) 0 0/3px 4px,#f4f3f0;box-shadow:0 2px 5px #15203230,0 9px 22px -5px #15203245,0 26px 54px -12px #15203266;font-size:13px}
+.preview-surface{position:absolute;width:min(218px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;padding:7px;border:1px solid #fff9;border-radius:13px;color:#31373c;background:radial-gradient(#51535a0b .6px,transparent .9px) 0 0/3px 4px,#f4f3f0;box-shadow:0 2px 5px #252a300d,0 12px 30px -8px #30363c38;font-size:13px}
 .preview-surface dl{padding:4px 8px 7px;margin:0;border-bottom:1px solid #34384015}
+.preview-surface{width:min(270px,calc(100% - 20px));box-shadow:0 4px 10px #15233326,0 18px 52px -8px #17243658}
 .preview-heading,.preview-receipt{display:flex;align-items:center;gap:8px;padding:7px 8px}
 .preview-heading{justify-content:space-between}.preview-heading strong{font-size:14px}.preview-heading .health-chip{margin:0;white-space:nowrap}
 .preview-meta,.preview-receipt p,.preview-receipt time{color:#58636a;font-size:12px}

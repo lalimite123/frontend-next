@@ -115,6 +115,7 @@ export type AlertLevel = "high" | "medium" | "low";
 
 export interface AlertItem {
   id: string;
+  lotId?: string;
   level: AlertLevel;
   title: string;
   detail: string;
@@ -131,6 +132,7 @@ export const alerts: AlertItem[] = [
   },
   {
     id: "a2",
+    lotId: "B2",
     level: "medium",
     title: "Mortalité inhabituelle",
     detail: "Lot B2 : 8 sujets sur 24 h, au-dessus de la moyenne",
@@ -138,6 +140,7 @@ export const alerts: AlertItem[] = [
   },
   {
     id: "a3",
+    lotId: "B2",
     level: "low",
     title: "Fin de ponte proche",
     detail: "Lot B2 : 58 semaines, réforme à prévoir",
@@ -163,6 +166,7 @@ export const flocks: FlockRow[] = [
 
 export interface ActivityItem {
   id: string;
+  lotId?: string;
   type: "collecte" | "vente" | "entree" | "traitement";
   label: string;
   detail: string;
@@ -174,6 +178,7 @@ export interface ActivityItem {
 export const recentActivity: ActivityItem[] = [
   {
     id: "m1",
+    lotId: "A1",
     type: "collecte",
     label: "Collecte d’œufs",
     detail: "Lot A1 · 820 œufs",
@@ -201,6 +206,7 @@ export const recentActivity: ActivityItem[] = [
   },
   {
     id: "m4",
+    lotId: "C3",
     type: "traitement",
     label: "Traitement",
     detail: "Vaccin Newcastle · Lot C3",
@@ -212,6 +218,18 @@ export const recentActivity: ActivityItem[] = [
 
 /** Libelle de date affiche dans la barre superieure (chaîne statique : demo). */
 export const todayLabel = "Dimanche 29 novembre 2026";
+
+// All demo journal entries belong to the same operating day.
+export function getLotRecords(id: string) {
+  return [
+    ...recentActivity.filter(row => row.lotId === id).map(row => ({
+      id: row.id, date: "2026-11-29", operation: row.label, detail: row.detail,
+    })),
+    ...alerts.filter(row => row.lotId === id).map(row => ({
+      id: row.id, date: "2026-11-29", operation: row.title, detail: row.detail,
+    })),
+  ];
+}
 
 export interface CurrentUser {
   name: string;

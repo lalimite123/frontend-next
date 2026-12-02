@@ -34,14 +34,14 @@ function PreviewButton({onPreview,...props}:ButtonHTMLAttributes<HTMLButtonEleme
     onPointerCancel={cancelHold} onPointerUp={cancelHold} onPointerLeave={cancelHold}/>;
 }
 
-export function FarmBoard({lot,select,still}:{lot:FlockRow;select:(id:string)=>void;still:boolean}) {
+export function FarmBoard({lot,select,still,onDossier}:{lot:FlockRow;select:(id:string)=>void;still:boolean;onDossier:(lot:FlockRow,trigger:HTMLButtonElement)=>void}) {
   const [zoom,setZoom]=useState(100);
   const [inspect,setInspect]=useState(true);
   const [preview,setPreview]=useState<PlanTarget|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
   const reduced=useSyncExternalStore(subscribeMotion,()=>matchMedia(motion).matches,()=>true);
-  const warnings=alerts.filter(a=>a.detail.includes(lot.name));
+  const warnings=alerts.filter(a=>a.lotId===lot.id);
   const metrics=[
     {label:"Effectif",value:formatNumber(lot.birds),unit:"sujets",Icon:Layers},
     {label:"Âge",value:lot.ageWeeks,unit:"semaines",Icon:CalendarDays},
@@ -74,6 +74,6 @@ export function FarmBoard({lot,select,still}:{lot:FlockRow;select:(id:string)=>v
         <h3 className="facts-subhead">Suivi du compartiment</h3>{warnings.length?warnings.map(w=><article className="follow-card" key={w.id}><TriangleAlert size={16}/><div><strong>{w.title}</strong><p>{w.detail}</p><small>{w.time}</small></div></article>):<article className="follow-card"><ShieldCheck size={17}/><div><strong>Aucune alerte</strong><p>Aucun signalement pour {lot.name}.</p></div></article>}
       </aside></div>
     <div className="plan-tools" aria-label="Outils du plan"><span>Plan du site</span><button aria-label="Réduire le plan" disabled={zoom===75} onClick={()=>setZoom(zoom-25)}>−</button><button title="Rétablir le cadrage" onClick={()=>{setZoom(100);canvas.current?.scrollTo(0,0)}}>{zoom} %</button><button aria-label="Agrandir le plan" disabled={zoom===150} onClick={()=>setZoom(zoom+25)}>+</button></div>
-    {preview&&<LotPreview target={preview} onDismiss={()=>setPreview(null)} onInspect={id=>{select(id);setInspect(true);setPreview(null)}}/>}
+    {preview&&<LotPreview target={preview} onDismiss={()=>setPreview(null)} onInspect={()=>{if(preview.kind==="lot"){onDossier(preview.lot,preview.trigger);setPreview(null)}}}/>}
   </section>;
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes } from "react";
+import { LotPreview, type PlanTarget } from "./lot-preview";
 import { Activity, CalendarDays, Egg, Layers, MapPin, ShieldCheck, TriangleAlert, Warehouse, Wheat } from "lucide-react";
 import { alerts, flocks, type FlockRow } from "@/lib/mock-data";
 import { formatNumber } from "@/lib/utils";
@@ -19,9 +20,24 @@ export const barns = [
   {name:"Poulailler sud", zones:["C3"]},
 ];
 
+function PreviewButton({onPreview,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{onPreview:(trigger:HTMLButtonElement)=>void}){
+  const hold=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const start=useRef({x:0,y:0});
+  function cancelHold(){if(hold.current!==null)clearTimeout(hold.current);hold.current=null}
+  useEffect(()=>cancelHold,[]);
+  function open(trigger:HTMLButtonElement){cancelHold();onPreview(trigger)}
+  return <button {...props} aria-keyshortcuts="Shift+F10"
+    onContextMenu={e=>{e.preventDefault();open(e.currentTarget)}}
+    onKeyDown={e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){e.preventDefault();open(e.currentTarget)}}}
+    onPointerDown={e=>{if(e.pointerType!=="touch"||!e.isPrimary)return;cancelHold();start.current={x:e.clientX,y:e.clientY};const trigger=e.currentTarget;hold.current=setTimeout(()=>open(trigger),550)}}
+    onPointerMove={e=>{if(hold.current!==null&&Math.hypot(e.clientX-start.current.x,e.clientY-start.current.y)>9)cancelHold()}}
+    onPointerCancel={cancelHold} onPointerUp={cancelHold} onPointerLeave={cancelHold}/>;
+}
+
 export function FarmBoard({lot,select,still}:{lot:FlockRow;select:(id:string)=>void;still:boolean}) {
   const [zoom,setZoom]=useState(100);
   const [inspect,setInspect]=useState(true);
+  const [preview,setPreview]=useState<PlanTarget|null>(null);
   const canvas=useRef<HTMLDivElement>(null);
   const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
   const reduced=useSyncExternalStore(subscribeMotion,()=>matchMedia(motion).matches,()=>true);
@@ -42,9 +58,13 @@ export function FarmBoard({lot,select,still}:{lot:FlockRow;select:(id:string)=>v
         <svg className="site-paths" viewBox="0 0 700 480" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#b6bdba" strokeWidth="2"><path d="M105 240H183Q199 240 199 224V130Q199 114 215 114H305M199 212V334Q199 350 215 350H320M198 280H102Q85 280 85 296V367"/></g></svg>
         {barns.map(b=><section key={b.name} className="barn"><h3><Warehouse size={16}/>{b.name}</h3><div className="pens">{b.zones.map(id=>{
           const f=flocks.find(r=>r.id===id)!;
-          return <button key={id} className="plan-hint" aria-describedby={`tip-${id}`} onClick={()=>{select(id);setInspect(true)}} aria-pressed={lot.id===id}><strong>{f.name}</strong><small>{formatNumber(f.birds)} sujets</small>{f.status!=="optimal" && <em>À surveiller</em>}<span className="plan-tip" role="tooltip" id={`tip-${id}`}>{f.ageWeeks} semaines · Ponte {f.layRate} %<br/>Ouvrir la fiche du lot</span></button>;
+          return <PreviewButton key={id} className="plan-hint" aria-describedby={`tip-${id}`}
+            onPreview={trigger=>setPreview({kind:"lot",lot:f,barn:b.name,trigger})}
+            onClick={()=>{if(!preview){select(id);setInspect(true)}}} aria-pressed={lot.id===id}><strong>{f.name}</strong><small>{formatNumber(f.birds)} sujets</small>{f.status!=="optimal" && <em>À surveiller</em>}<span className="plan-tip" role="tooltip" id={`tip-${id}`}>{f.name}</span></PreviewButton>;
         })}</div></section>)}
-        <div className="farm-lane plan-hint" data-hint="" tabIndex={0} aria-describedby="tip-lane">Entrée · Allée de service<span className="plan-tip" role="tooltip" id="tip-lane">Accès aux deux poulaillers et à la réserve.</span></div><div className="feed-store plan-hint" data-hint="" tabIndex={0} aria-describedby="tip-store"><Warehouse size={16}/> Réserve d’aliments<span className="plan-tip" role="tooltip" id="tip-store">Stockage des aliments avant distribution aux lots.</span></div>
+        <div className="farm-lane plan-hint" data-hint="" tabIndex={0} aria-describedby="tip-lane">Entrée · Allée de service<span className="plan-tip" role="tooltip" id="tip-lane">Accès aux deux poulaillers et à la réserve.</span></div>
+        <PreviewButton type="button" className="feed-store plan-hint" aria-haspopup="dialog" aria-describedby="tip-store"
+          onPreview={trigger=>setPreview({kind:"reserve",trigger})} onClick={e=>setPreview({kind:"reserve",trigger:e.currentTarget})}><Warehouse size={16}/> Réserve d’aliments<span className="plan-tip" role="tooltip" id="tip-store">Consulter le stock et la dernière entrée.</span></PreviewButton>
       </div></div>
       <aside className="farm-facts" hidden={!inspect} key={lot.id}><button className="facts-close" aria-label="Fermer la fiche" onClick={()=>{setInspect(false);canvas.current?.focus()}}>×</button><div className="farm-marker"><MapPin aria-label="Emplacement du lot" role="img"/>{!still&&!reduced&&<Pulse src="/lottie/pulse.json" className="farm-pulse" autoplay loop={false} aria-hidden="true"/>}</div>
         <small className="eyebrow">{barns.find(b=>b.zones.includes(lot.id))?.name}</small><h2>{lot.name}</h2>
@@ -54,5 +74,6 @@ export function FarmBoard({lot,select,still}:{lot:FlockRow;select:(id:string)=>v
         <h3 className="facts-subhead">Suivi du compartiment</h3>{warnings.length?warnings.map(w=><article className="follow-card" key={w.id}><TriangleAlert size={16}/><div><strong>{w.title}</strong><p>{w.detail}</p><small>{w.time}</small></div></article>):<article className="follow-card"><ShieldCheck size={17}/><div><strong>Aucune alerte</strong><p>Aucun signalement pour {lot.name}.</p></div></article>}
       </aside></div>
     <div className="plan-tools" aria-label="Outils du plan"><span>Plan du site</span><button aria-label="Réduire le plan" disabled={zoom===75} onClick={()=>setZoom(zoom-25)}>−</button><button title="Rétablir le cadrage" onClick={()=>{setZoom(100);canvas.current?.scrollTo(0,0)}}>{zoom} %</button><button aria-label="Agrandir le plan" disabled={zoom===150} onClick={()=>setZoom(zoom+25)}>+</button></div>
+    {preview&&<LotPreview target={preview} onDismiss={()=>setPreview(null)} onInspect={id=>{select(id);setInspect(true);setPreview(null)}}/>}
   </section>;
 }

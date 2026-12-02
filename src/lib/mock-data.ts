@@ -19,6 +19,11 @@ export interface KpiStat {
   tone: Tone;
 }
 
+export const feedReserve = {
+  totalKg: 3400, starterKg: 180, starterThresholdKg: 250,
+  receipt: { product: "Provende croissance", kg: 500, time: "11:02" },
+};
+
 export const dashboardKpis: KpiStat[] = [
   {
     id: "stock-oeufs",
@@ -53,7 +58,7 @@ export const dashboardKpis: KpiStat[] = [
   {
     id: "stock-aliment",
     label: "Stock aliment",
-    value: 3400,
+    value: feedReserve.totalKg,
     format: "kg",
     delta: -6.4,
     trend: [4200, 4100, 4000, 3900, 3800, 3650, 3500, 3400],
@@ -121,7 +126,7 @@ export const alerts: AlertItem[] = [
     id: "a1",
     level: "high",
     title: "Stock d'aliment bas",
-    detail: "Amorçage : 180 kg restants (seuil 250 kg)",
+    detail: `Amorçage : ${feedReserve.starterKg} kg restants (seuil ${feedReserve.starterThresholdKg} kg)`,
     time: "Il y a 20 min",
   },
   {
@@ -189,9 +194,9 @@ export const recentActivity: ActivityItem[] = [
     id: "m3",
     type: "entree",
     label: "Entrée d’aliment",
-    detail: "Provende croissance · 500 kg",
-    amount: "+500",
-    time: "11:02",
+    detail: `${feedReserve.receipt.product} · ${feedReserve.receipt.kg} kg`,
+    amount: `+${feedReserve.receipt.kg}`,
+    time: feedReserve.receipt.time,
     tone: "sky",
   },
   {

@@ -1,26 +1,179 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Design system — palette "naturelle chaude" (vert olive / terre).
+ * Toutes les couleurs sont exposees via des tokens CSS, puis mappees en
+ * utilitaires Tailwind dans le bloc @theme ci-dessous. Aucune valeur de
+ * couleur ne doit etre ecrite en dur dans les composants.
+ */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 1.25rem;
+
+  /* Surfaces */
+  --background: #f6f4ec;
+  --foreground: #1b2314;
+
+  --card: #ffffff;
+  --card-foreground: #1b2314;
+
+  --popover: #ffffff;
+  --popover-foreground: #1b2314;
+
+  /* Couleur principale : olive / terre */
+  --primary: #4e6028;
+  --primary-foreground: #f7fbee;
+
+  --secondary: #eef1e1;
+  --secondary-foreground: #3d4a24;
+
+  --muted: #f0efe6;
+  --muted-foreground: #6f7462;
+
+  /* Accent : jaune moutarde / or */
+  --accent: #dfa521;
+  --accent-foreground: #3b2d06;
+
+  /* Etats */
+  --destructive: #bb4a22;
+  --destructive-foreground: #fdf3ec;
+
+  --success: #5f8a2f;
+  --success-foreground: #f3fbe8;
+
+  --info: #b07a3a;
+  --info-foreground: #fdf5ea;
+
+  /* Contours */
+  --border: #e6e3d6;
+  --input: #e6e3d6;
+  --ring: #8aa541;
 }
 
 @theme inline {
+  /* Typographie (variables injectees par next/font dans le layout racine) */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Tokens semantiques */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Echelle "brand" (olive) pour usages libres */
+  --color-brand-50: #f6f8ec;
+  --color-brand-100: #eaefd8;
+  --color-brand-200: #d6dfb6;
+  --color-brand-300: #b8c98a;
+  --color-brand-400: #9bb262;
+  --color-brand-500: #7d9740;
+  --color-brand-600: #647a2e;
+  --color-brand-700: #4e6028;
+  --color-brand-800: #404d24;
+  --color-brand-900: #374121;
+
+  /* Echelle "clay" (terre cuite) pour accents secondaires */
+  --color-clay-100: #f6ece3;
+  --color-clay-200: #ecd6c4;
+  --color-clay-400: #cd8a61;
+  --color-clay-500: #bc7046;
+  --color-clay-600: #a35a35;
+
+  /* Rayons (cartes arrondies) */
+  --radius-sm: calc(var(--radius) - 0.625rem);
+  --radius-md: calc(var(--radius) - 0.375rem);
+  --radius-lg: calc(var(--radius) - 0.125rem);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 0.5rem);
+  --radius-3xl: calc(var(--radius) + 1rem);
+
+  /* Ombres douces et diffusees */
+  --shadow-soft: 0 1px 2px rgba(27, 35, 20, 0.05);
+  --shadow-card: 0 1px 2px rgba(27, 35, 20, 0.04),
+    0 14px 34px -18px rgba(27, 35, 20, 0.22);
+  --shadow-float: 0 24px 60px -28px rgba(78, 96, 40, 0.4);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Fond chaleureux : tache degradee douce (jaune pale -> olive) sur fond creme. */
+.app-canvas {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(
+      55rem 40rem at 82% -12%,
+      rgba(223, 165, 33, 0.22),
+      transparent 60%
+    ),
+    radial-gradient(
+      42rem 32rem at 6% 8%,
+      rgba(125, 151, 64, 0.16),
+      transparent 62%
+    ),
+    radial-gradient(
+      50rem 36rem at 50% 120%,
+      rgba(188, 112, 70, 0.1),
+      transparent 60%
+    );
+  background-attachment: fixed;
+}
+
+/* Fine texture de grain, discrete, pour l'effet "premium" de la reference. */
+.app-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Etat initial des blocs animes par GSAP (entree en cascade).
+ * Masques avant l'animation pour eviter tout "flash", puis GSAP ecrit
+ * l'etat final en style inline (prioritaire sur cette regle).
+ */
+.reveal-group > * {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-group > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

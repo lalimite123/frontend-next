@@ -1,69 +1,50 @@
-import Image from "next/image";
+import { CircleAlert, Egg, Wheat, ChartColumn, Receipt } from "lucide-react";
+import { CollectionSession, HarvestCard } from "@/components/dashboard/collection-session";
+import { CollectionRegister } from "@/components/dashboard/collection-register";
+import { LotReel } from "@/components/dashboard/lot-reel";
+import { Desk } from "@/components/layout/desk";
+import { PanelGroup } from "@/components/dashboard/panel-group";
+import { alerts, dashboardKpis, flocks, gradeDistribution, recentActivity, salesByMonth } from "@/lib/mock-data";
+import { formatNumber, formatFcfa } from "@/lib/utils";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+const icons = { eggs: Egg, revenue: Receipt, flock: ChartColumn, feed: Wheat };
+const priorities = { high: "Prioritaire", medium: "Vigilance", low: "Information" };
+
+export default function DashboardPage() {
+  const total = gradeDistribution.reduce((n, g) => n + g.value, 0);
+  const harvest = <HarvestCard/>;
+  const watch = (summary: boolean) => (
+      <section className="panel watch"><div className="panel-head"><div><small className="eyebrow">Points de vigilance</small><h2>{summary ? "Priorité du jour" : "Alertes de l’exploitation"}</h2></div><CircleAlert size={21}/></div>
+        <div className="items">{(summary ? alerts.slice(0,1) : alerts).map(a => <article key={a.id}><small>{priorities[a.level]} · {a.time}</small><h3>{a.title}</h3><p>{a.detail}</p></article>)}</div>
+        {summary && <a className="action-link" href="#vue-alertes">Voir les {alerts.length} alertes →</a>}
+      </section>
   );
+  const metrics = (overview = false) => (
+      <section className="panel kpis"><small className="eyebrow">Inventaire & commerce</small><h2>Chiffres clés</h2>
+        <dl className="metrics">{dashboardKpis.map(k => {
+          const Icon = icons[k.icon];
+          return <div key={k.id}><dt><Icon size={15}/>{k.label}</dt><dd>{formatNumber(k.value)} <small>{{percent:"%",kg:"kg","fcfa-compact":"FCFA",number:"œufs"}[k.format]}</small></dd>
+            {overview && <dd className="metric-change" title="Variation par rapport à la période précédente"><span className="sr-only">Variation par rapport à la période précédente : </span>{k.delta > 0 ? "+" : ""}{formatNumber(k.delta)} %</dd>}</div>;
+        })}</dl></section>
+  );
+  const journal = (
+      <section className="panel"><small className="eyebrow">Journal de bord</small><h2>Activité récente</h2>
+        <div className="items">{[...recentActivity].reverse().map(a => <div key={a.id} className="ledger"><time>{a.time}</time><div><strong>{a.label}</strong><p>{a.detail}</p></div><b>{a.amount}</b></div>)}</div>
+      </section>
+  );
+  const stocks = (
+      <section className="panel stocks"><small className="eyebrow">Réserve & recettes</small><h2>Stocks et ventes</h2><div className="items">
+        <h3>Stock par calibre</h3>
+        {gradeDistribution.map(g => <div key={g.label} className="grade"><div><span>{g.label}</span><b>{formatNumber(g.value)} œufs</b></div><meter aria-label={g.label} min={0} max={total} value={g.value}/></div>)}
+        <h3>Historique des ventes</h3>{salesByMonth.map(s => <div className="ledger" key={s.month}><span>{s.month}</span><b>{formatFcfa(s.value)}</b></div>)}</div>
+      </section>
+  );
+  return <CollectionSession><Desk views={{
+    collectes: <CollectionRegister/>,
+    bureau: <PanelGroup panels={[{label:"Collecte",content:harvest},{label:"Priorité",content:watch(true)},{label:"Chiffres clés",content:metrics(true)}]}/>,
+    indicateurs: <PanelGroup panels={[{label:"Indicateurs",content:metrics()},{label:"Détail",content:stocks}]}/>,
+    lots: <LotReel rows={flocks}/>,
+    alertes: watch(false),
+    journal,
+  }}/></CollectionSession>;
 }

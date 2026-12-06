@@ -159,7 +159,7 @@ export interface FlockRow {
 }
 
 export const flocks: FlockRow[] = [
-  { id: "A1", name: "Lot A1", birds: 2000, layRate: 94, ageWeeks: 42, feedKg: 1240, status: "optimal" },
+  { id: "A1", name: "Lot A10", birds: 2000, layRate: 94, ageWeeks: 42, feedKg: 1240, status: "optimal" },
   { id: "B2", name: "Lot B2", birds: 1800, layRate: 86, ageWeeks: 58, feedKg: 1180, status: "a surveiller" },
   { id: "C3", name: "Lot C3", birds: 1400, layRate: 91, ageWeeks: 30, feedKg: 980, status: "optimal" },
 ];
@@ -178,10 +178,10 @@ export interface ActivityItem {
 export const recentActivity: ActivityItem[] = [
   {
     id: "m1",
-    lotId: "A1",
+    lotId: "A10",
     type: "collecte",
     label: "Collecte d’œufs",
-    detail: "Lot A1 · 820 œufs",
+    detail: "Lot A10 · 820 œufs",
     amount: "+820",
     time: "07:40",
     tone: "brand",
